@@ -1,0 +1,94 @@
+<h3>${topic.title}</h3>
+                        <div class="content">
+                            <p>${topic.content}</p>
+                        </div>
+                    `;
+                    libraryContainer.appendChild(topicEl);
+
+                    // Делаем тему кликабельной
+                    topicEl.querySelector('h3').addEventListener('click', () => {
+                        const content = topicEl.querySelector('.content');
+                        content.classList.toggle('active');
+                    });
+                });
+            } catch (error) {
+                console.error('Ошибка загрузки библиотеки:', error);
+                libraryContainer.innerHTML = '<p>Не удалось загрузить библиотеку. Попробуйте позже.</p>';
+            }
+        }
+
+        // Функции для админ-панели
+        function toggleAdminForm() {
+            adminForm.classList.toggle('hidden');
+        }
+
+        async function loadDataForEditing() {
+            const password = document.getElementById('Qwertyui113').value;
+            
+            if (password !== ADMIN_PASSWORD) {
+                alert("Неверный пароль!");
+                return;
+            }
+
+            try {
+                const response = await fetch(dataUrl);
+                const data = await response.json();
+                jsonEditor.value = JSON.stringify(data, null, 4); // Красивое форматирование JSON
+                editor.classList.remove('hidden');
+                statusMessage.textContent = "";
+            } catch (error) {
+                console.error('Ошибка загрузки для редактирования:', error);
+                statusMessage.textContent = "Ошибка загрузки данных.";
+            }
+        }
+
+        async function saveData() {
+            try {
+                // Пытаемся разобрать введенный JSON, чтобы проверить на ошибки
+                const newData = JSON.parse(jsonEditor.value);
+                
+                // Здесь должен быть код для отправки newData на сервер и сохранения в файл library_data.json.
+                // ЭТОТ ШАГ ТРЕБУЕТ НАЛИЧИЯ СЕРВЕРНОГО СКРИПТА (например, на PHP, Node.js).
+                // Без серверного кода мы можем только показать, как бы это выглядело.
+
+                statusMessage.textContent = "Данные успешно проверены. (В реальности: чтобы сохранить файл, нужен серверный скрипт, например, на PHP)";
+                statusMessage.style.color = "green";
+
+                // Обновляем видимую библиотеку
+                loadLibrary();
+
+            } catch (error) {
+                statusMessage.textContent = "Ошибка в формате JSON: " + error.message;
+                statusMessage.style.color = "red";
+            }
+        }
+
+        // Загружаем библиотеку при старте
+        loadLibrary();
+    </script>
+
+    <!-- ВНИМАНИЕ! НУЖЕН СЕРВЕРНЫЙ СКРИПТ ДЛЯ СОХРАНЕНИЯ -->
+    <!-- Пример для PHP (сохранить как save_data.php) -->
+    <script type="text/template" id="phpTemplate">
+        <?php
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['data'])) {
+            $data = $_POST['data'];
+            $password = $_POST['password'] ?? '';
+
+            if ($password === 'your_strong_password_here') { // Смените пароль!
+                file_put_contents('library_data.json', $data);
+                echo 'Данные сохранены.';
+            } else {
+                http_response_code(403);
+                echo 'Доступ запрещен.';
+            }
+        } else {
+            http_response_code(400);
+            echo 'Неверный запрос.';
+        }
+        ?>
+    </script>
+    <!----------------------------------------------->
+
+</body>
+</html>
